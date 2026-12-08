@@ -4,6 +4,16 @@ import { dbPromise } from './database'
 export const getRecordByDate = async (date: string) => (await dbPromise).getFromIndex('records', 'by-date', date)
 export const getAllRecords = async () => (await dbPromise).getAll('records')
 export const saveRecord = async (record: DailyRecord) => (await dbPromise).put('records', record)
+
+export const updateRecordByDate = async (date: string, update: (record: DailyRecord) => DailyRecord) => {
+  const db = await dbPromise
+  const tx = db.transaction('records', 'readwrite')
+  const existing = await tx.store.index('by-date').get(date)
+  const now = new Date().toISOString()
+  const record = existing ?? { id: crypto.randomUUID(), date, createdAt: now, updatedAt: now }
+  await Promise.all([tx.store.put({ ...update(record), updatedAt: now }), tx.done])
+}
+
 export const deleteRecord = async (id: string) => (await dbPromise).delete('records', id)
 export const clearRecords = async () => (await dbPromise).clear('records')
 export const replaceRecords = async (records: DailyRecord[]) => {

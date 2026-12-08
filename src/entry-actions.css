@@ -24,6 +24,23 @@
 .entry-form-actions:has(> button:only-child) { grid-template-columns: 1fr; }
 .body-editor-actions { position: sticky; z-index: 2; bottom: -2px; margin: 0 -2px -2px; padding: 10px 2px 2px; background: linear-gradient(to bottom,transparent 0,var(--card) 24px); }
 .body-editor-actions .primary-button { box-shadow: 0 12px 28px color-mix(in srgb,var(--accent) 20%,transparent); }
+.weight-editor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.weight-editor .weight-date-input {
+  width: 178px;
+  max-width: 70%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+}
+.weight-date-input::-webkit-date-and-time-value { text-align: right; }
 .activity-levels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

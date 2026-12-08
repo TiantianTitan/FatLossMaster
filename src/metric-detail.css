@@ -20,6 +20,24 @@
 .detail-facts strong { font: 700 20px/1.15 Iowan Old Style,serif; }
 .detail-facts strong small { color: var(--muted); font: 500 9px/1 "Avenir Next",sans-serif; }
 .detail-edit-button { width: 100%; min-height: 54px; margin: 12px 0 22px; border: 0; border-radius: 18px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 750; box-shadow: 0 12px 24px color-mix(in srgb,var(--accent) 22%,transparent); }
+.detail-weight-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 8px;
+  margin: 12px 0 22px;
+}
+.detail-weight-actions .detail-edit-button { margin: 0; }
+.detail-weight-actions .detail-edit-button, .weight-editor .primary-button { color: #171815; }
+.detail-profile-button {
+  min-height: 54px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
 .detail-history-card,.detail-list { margin-top: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); }
 .detail-section-head { display: flex; align-items: flex-end; justify-content: space-between; }
 .detail-section-head span { color: var(--muted); font-size: 9px; letter-spacing: .1em; }
@@ -47,6 +65,9 @@
 .detail-list-row > span { color: var(--muted); font-size: 12px; }
 .detail-list-row strong { font: 700 18px/1 Iowan Old Style,serif; }
 .detail-list-row strong small { color: var(--muted); font: 500 9px/1 "Avenir Next",sans-serif; }
+.detail-weight-row { width: 100%; gap: 10px; padding: 0; background: transparent; text-align: left; }
+.detail-weight-row strong { margin-inline-start: auto; }
+.detail-weight-row svg { flex: none; color: var(--muted); }
 .detail-list-empty { padding: 34px 0 27px; text-align: center; color: var(--muted); font-size: 11px; }
 .detail-exercise { min-height: 214px; }
 .detail-exercise p { margin-top: 16px; }
