@@ -24,7 +24,7 @@
 .entry-form-actions:has(> button:only-child) { grid-template-columns: 1fr; }
 .body-editor-actions { position: sticky; z-index: 2; bottom: -2px; margin: 0 -2px -2px; padding: 10px 2px 2px; background: linear-gradient(to bottom,transparent 0,var(--card) 24px); }
 .body-editor-actions .primary-button { box-shadow: 0 12px 28px color-mix(in srgb,var(--accent) 20%,transparent); }
-.weight-editor-fields {
+.weight-editor-fields, .entry-fields {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -33,6 +33,57 @@
   padding: 0;
   border: 0;
 }
+.entry-macros { line-height: 1.45; }
+.entry-extra-macros {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+.meal-photo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  margin-bottom: 4px;
+}
+.meal-photo-controls { display: flex; align-items: stretch; gap: 8px; }
+.meal-photo-button, .meal-photo-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.meal-photo-button {
+  flex: 1;
+  background: color-mix(in srgb, var(--lime) 22%, var(--card));
+}
+.meal-photo-button:disabled { opacity: .6; }
+.meal-photo-cancel { background: var(--card); }
+.meal-photo-note, .meal-photo-status { margin: 0 4px; font-size: 11px; line-height: 1.45; }
+.meal-photo-note { color: var(--muted); }
+.meal-photo-status { display: flex; align-items: center; gap: 5px; }
+.meal-photo-status svg { flex: none; }
+.meal-photo-status[role="alert"] { color: var(--accent-dark); }
+.entry-form .meal-photo-code { min-height: 52px; }
+.entry-form .meal-photo-code > input { min-width: 0; min-height: 34px; font-size: 16px; }
+.meal-photo-spinner { animation: meal-photo-spin .9s linear infinite; }
+@keyframes meal-photo-spin { to { transform: rotate(360deg); } }
 .weight-editor .weight-date-input {
   width: 178px;
   max-width: 70%;

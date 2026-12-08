@@ -8,4 +8,7 @@ vite.config.js
 vite.config.d.ts
 .DS_Store
 *.local
+.env
+.env.*
+.vercel/
 天天减脂历史记录-*.json

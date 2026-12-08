@@ -1,4 +1,5 @@
 import type { ActivityLevel, AppPreferences, DailyRecord, Sex } from '../types/record'
+import { foodMacros, MAX_FOOD_CALORIES, validNutritionAmount } from './nutrition'
 
 const validNumber=(value:unknown,min:number,max:number)=>typeof value==='number'&&Number.isFinite(value)&&value>=min&&value<=max
 const validDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(`${value}T00:00:00Z`))&&new Date(`${value}T00:00:00Z`).toISOString().slice(0,10)===value
@@ -28,10 +29,19 @@ const validateRecords = (records: unknown[]): DailyRecord[] => {
     if (record.exerciseCalories != null&&!validNumber(record.exerciseCalories,0,10000)) throw new Error(`${record.date} 的运动消耗无效`)
     if (record.foodCalories != null&&!validNumber(record.foodCalories,0,20000)) throw new Error(`${record.date} 的摄入热量无效`)
     if (record.proteinGrams != null&&!validNumber(record.proteinGrams,0,1000)) throw new Error(`${record.date} 的蛋白质无效`)
+    for (const { key, label } of foodMacros) {
+      if (key !== 'proteinGrams' && record[key] != null && !validNutritionAmount(record[key], Number.MAX_SAFE_INTEGER)) throw new Error(`${record.date} 的${label}无效`)
+    }
     if (record.activityLevel != null&&!['sedentary','standing','walking','physical'].includes(record.activityLevel)) throw new Error(`${record.date} 的活动档位无效`)
     if (record.restingMode != null&&!['auto','manual'].includes(record.restingMode)) throw new Error(`${record.date} 的静息模式无效`)
     if (record.notes != null && typeof record.notes !== 'string') throw new Error(`${record.date} 的备注格式无效`)
-    if (record.foodEntries != null && (!Array.isArray(record.foodEntries) || record.foodEntries.some(entry => typeof entry?.id !== 'string' || !entry.id || typeof entry.name !== 'string' || !validNumber(entry.calories,0,20000) || (entry.proteinGrams != null && !validNumber(entry.proteinGrams,0,1000))) || new Set(record.foodEntries.map(entry=>entry.id)).size!==record.foodEntries.length)) throw new Error(`${record.date} 的膳食单项格式无效`)
+    if (record.foodEntries != null && (
+      !Array.isArray(record.foodEntries) ||
+      record.foodEntries.some(entry => typeof entry?.id !== 'string' || !entry.id || typeof entry.name !== 'string' ||
+        !validNutritionAmount(entry.calories, MAX_FOOD_CALORIES) ||
+        foodMacros.some(({ key, max }) => entry[key] != null && !validNutritionAmount(entry[key], max))) ||
+      new Set(record.foodEntries.map(entry => entry.id)).size !== record.foodEntries.length
+    )) throw new Error(`${record.date} 的膳食单项格式无效`)
     if (record.activityEntries != null && (!Array.isArray(record.activityEntries) || record.activityEntries.some(entry => typeof entry?.id !== 'string' || !entry.id || typeof entry.name !== 'string' || !validNumber(entry.calories,0,10000) || (entry.trainingType != null && entry.trainingType !== 'aerobic' && entry.trainingType !== 'anaerobic') || (entry.includedInSteps != null && typeof entry.includedInSteps !== 'boolean')) || new Set(record.activityEntries.map(entry=>entry.id)).size!==record.activityEntries.length)) throw new Error(`${record.date} 的运动单项格式无效`)
     if (dates.has(record.date)) throw new Error(`备份中 ${record.date} 存在重复记录`)
     if (ids.has(record.id)) throw new Error(`备份中记录 ID ${record.id} 重复`)
@@ -82,6 +92,8 @@ const delimiterFor=(text:string)=>{
 const normalizedHeader=(value:string)=>value.trim().replace(/^\ufeff/,'').replace(/\s+/g,'').replace(/[（）]/g,character=>character==='（'?'(':')').toLowerCase()
 const aliases:Record<string,string[]>= {
   date:['date','日期'],sex:['sex','性别'],ageYears:['ageyears','年龄'],heightCm:['heightcm','身高(cm)','身高'],weightKg:['weightkg','体重(kg)','体重'],waistCm:['waistcm','腰围(cm)','腰围'],sleepHours:['sleephours','睡眠(h)','睡眠时间(h)','睡眠'],stepCount:['stepcount','steps','步数'],restingCalories:['restingcalories','静息消耗(kcal)','静息消耗'],dailyCalories:['dailycalories','日常消耗(kcal)','日常消耗'],exerciseCalories:['exercisecalories','运动热量(kcal)','运动消耗(kcal)','运动'],foodCalories:['foodcalories','全天进食(kcal)','摄入热量(kcal)','摄入'],proteinGrams:['proteingrams','全天蛋白质(g)','蛋白质(g)','蛋白质'],activityLevel:['activitylevel','活动档位'],restingMode:['restingmode','静息模式'],notes:['notes','备注'],
+  carbGrams: ['carbgrams', '全天碳水(g)', '碳水(g)', '碳水化合物(g)', '碳水'],
+  fatGrams: ['fatgrams', '全天脂肪(g)', '脂肪(g)', '脂肪'],
 }
 const findColumn=(headers:string[],key:string)=>headers.findIndex(header=>aliases[key]?.includes(header))
 const numberFrom=(value:string|undefined,label:string)=>{
@@ -123,6 +135,8 @@ export const parseCSV = (text:string):DailyRecord[] => {
     const record:DailyRecord={
       id:crypto.randomUUID(),date,createdAt:now,updatedAt:now,
       sex:sexFrom(at('sex')),ageYears:numberFrom(at('ageYears'),`${date} 的年龄`),heightCm:numberFrom(at('heightCm'),`${date} 的身高`),weightKg:numberFrom(at('weightKg'),`${date} 的体重`),waistCm:numberFrom(at('waistCm'),`${date} 的腰围`),sleepHours:numberFrom(at('sleepHours'),`${date} 的睡眠时间`),stepCount:numberFrom(at('stepCount'),`${date} 的步数`),restingCalories:numberFrom(at('restingCalories'),`${date} 的静息消耗`),dailyCalories:numberFrom(at('dailyCalories'),`${date} 的日常消耗`),exerciseCalories:numberFrom(at('exerciseCalories'),`${date} 的运动消耗`),foodCalories:numberFrom(at('foodCalories'),`${date} 的摄入热量`),proteinGrams:numberFrom(at('proteinGrams'),`${date} 的蛋白质`),activityLevel,restingMode:restingMode||undefined,notes:at('notes')?.trim()||undefined,
+      carbGrams: numberFrom(at('carbGrams'), `${date} 的碳水`),
+      fatGrams: numberFrom(at('fatGrams'), `${date} 的脂肪`),
     }
     return Object.fromEntries(Object.entries(record).filter(([,value])=>value!==undefined)) as unknown as DailyRecord
   })

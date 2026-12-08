@@ -38,6 +38,17 @@ export const getProteinGrams = (record?: Partial<DailyRecord>) => record?.foodEn
   ? record.foodEntries.length ? record.foodEntries.reduce((sum, item) => sum + (item.proteinGrams ?? 0), 0) : undefined
   : record?.proteinGrams
 
+const getOptionalMacro = (record: Partial<DailyRecord> | undefined, field: 'carbGrams' | 'fatGrams') => {
+  if (!record?.foodEntries) return record?.[field]
+  return record.foodEntries.reduce<number | undefined>((total, entry) => {
+    const value = entry[field]
+    return value == null ? total : (total ?? 0) + value
+  }, undefined)
+}
+
+export const getCarbGrams = (record?: Partial<DailyRecord>) => getOptionalMacro(record, 'carbGrams')
+export const getFatGrams = (record?: Partial<DailyRecord>) => getOptionalMacro(record, 'fatGrams')
+
 export const getExerciseCalories = (record?: Partial<DailyRecord>) => record?.activityEntries != null
   ? record.activityEntries.reduce((sum, item) => sum + item.calories, 0)
   : record?.exerciseCalories

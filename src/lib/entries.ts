@@ -1,6 +1,16 @@
 import type { ActivityEntry, DailyRecord, FoodEntry } from '../types/record'
+import { getCarbGrams, getFatGrams } from './calculations'
 
-export const foodEntriesFor = (record: DailyRecord): FoodEntry[] => record.foodEntries ?? (record.foodCalories != null || record.proteinGrams != null ? [{ id: 'legacy-food', name: '历史膳食记录', calories: record.foodCalories ?? 0, proteinGrams: record.proteinGrams }] : [])
+export const foodEntriesFor = (record: DailyRecord): FoodEntry[] => {
+  if (record.foodEntries) return record.foodEntries
+  const { foodCalories, proteinGrams, carbGrams, fatGrams } = record
+  if ([foodCalories, proteinGrams, carbGrams, fatGrams].every(value => value == null)) return []
+  return [{
+    id: 'legacy-food', name: '历史膳食记录', calories: foodCalories ?? 0, proteinGrams,
+    ...(carbGrams != null ? { carbGrams } : {}),
+    ...(fatGrams != null ? { fatGrams } : {}),
+  }]
+}
 
 export const activityEntriesFor = (record: DailyRecord): ActivityEntry[] => record.activityEntries ?? (record.exerciseCalories != null ? [{ id: 'legacy-activity', name: '历史运动记录', calories: record.exerciseCalories }] : [])
 
@@ -18,6 +28,8 @@ export const foodEntryPatch = (entries: FoodEntry[]): Partial<DailyRecord> => ({
   foodEntries: entries,
   foodCalories: entries.reduce((sum, item) => sum + item.calories, 0),
   proteinGrams: entries.reduce((sum, item) => sum + (item.proteinGrams ?? 0), 0),
+  carbGrams: getCarbGrams({ foodEntries: entries }),
+  fatGrams: getFatGrams({ foodEntries: entries }),
 })
 
 export const activityEntryPatch = (entries: ActivityEntry[]): Partial<DailyRecord> => ({

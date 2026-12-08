@@ -3,6 +3,8 @@ export interface FoodEntry {
   name: string
   calories: number
   proteinGrams?: number
+  carbGrams?: number
+  fatGrams?: number
 }
 
 export interface ActivityEntry {
@@ -36,6 +38,8 @@ export interface DailyRecord {
   exerciseCalories?: number
   foodCalories?: number
   proteinGrams?: number
+  carbGrams?: number
+  fatGrams?: number
   foodEntries?: FoodEntry[]
   activityEntries?: ActivityEntry[]
   activityLevel?: ActivityLevel

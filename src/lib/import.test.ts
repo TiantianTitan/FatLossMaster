@@ -26,6 +26,15 @@ describe('data import',()=>{
     expect(parseCSV(csv)[0]).toMatchObject({date:'2026-09-14',weightKg:72.2,sleepHours:8.25,stepCount:7330})
   })
 
+  it('preserves new meal macros in JSON and accepts them as optional daily totals in CSV', () => {
+    const entry = { id: 'plate', name: '米饭、西红柿炒蛋', calories: 610.3, proteinGrams: 28.5, carbGrams: 63.2, fatGrams: 0 }
+    const withMeal: DailyRecord = { ...record, foodEntries: [entry], carbGrams: 63.2, fatGrams: 0 }
+    expect(parseBackup(JSON.stringify(buildBackupPayload([withMeal])))).toEqual([withMeal])
+    expect(parseCSV('日期,全天进食(kcal),全天蛋白质(g),碳水(g),脂肪(g)\n2026-09-24,610.3,28.5,63.2,0')[0]).toMatchObject({ carbGrams: 63.2, fatGrams: 0 })
+    expect(parseCSV('date,foodCalories,carbGrams,fatGrams\n2026-09-24,610.3,,')[0]).not.toHaveProperty('carbGrams')
+    expect(() => parseBackup(JSON.stringify(buildBackupPayload([{ ...withMeal, foodEntries: [{ ...entry, fatGrams: -1 }] }])))).toThrow('膳食单项格式无效')
+  })
+
   it('supports semicolon CSV with decimal commas',()=>{
     expect(parseCSV('日期;体重(kg);睡眠(h)\n2026/09/24;70,2;7,5')[0]).toMatchObject({date:'2026-09-24',weightKg:70.2,sleepHours:7.5})
   })

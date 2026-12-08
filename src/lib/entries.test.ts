@@ -13,6 +13,14 @@ describe('entry migration and totals', () => {
     expect(foodEntryPatch([{ id: 'a', name: '午餐', calories: 800.5, proteinGrams: 50.25 }, { id: 'b', name: '加餐', calories: 200.25, proteinGrams: 10.5 }])).toMatchObject({ foodCalories: 1000.75, proteinGrams: 60.75 })
     expect(activityEntryPatch([{ id: 'a', name: '力量训练', calories: 300.5 }])).toMatchObject({ exerciseCalories: 300.5 })
   })
+  it('sums only recorded meal macros and retains the difference between blank and zero', () => {
+    const [old] = foodEntriesFor(legacy)
+    expect(foodEntryPatch([old]).carbGrams).toBeUndefined()
+    expect(foodEntryPatch([old, { id: 'a', name: '午餐', calories: 450, carbGrams: 40.25, fatGrams: 0 }])).toMatchObject({ carbGrams: 40.25, fatGrams: 0 })
+    const [previous] = foodEntriesFor({ ...legacy, carbGrams: 65.5, fatGrams: 12.5 })
+    expect(foodEntryPatch([previous, { id: 'a', name: '午餐', calories: 450, carbGrams: 24.5, fatGrams: 8 }])).toMatchObject({ carbGrams: 90, fatGrams: 20.5 })
+    expect(foodEntryPatch([]).fatGrams).toBeUndefined()
+  })
   it('keeps aerobic, anaerobic and older unclassified exercise distinct', () => {
     expect(trainingBreakdown({...legacy,activityEntries:[{id:'a',name:'跑步',calories:180,trainingType:'aerobic'},{id:'b',name:'力量',calories:220,trainingType:'anaerobic'},{id:'c',name:'旧记录',calories:90}]})).toEqual({aerobic:180,anaerobic:220,unclassified:90})
     expect(trainingBreakdown(legacy)).toEqual({aerobic:0,anaerobic:0,unclassified:350})
